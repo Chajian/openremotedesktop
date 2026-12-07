@@ -3,7 +3,7 @@
 # Open Desktop Remote Agent installer for glibc Linux (user-level; no sudo required).
 set -euo pipefail
 SERVER=''
-PACKAGE_SOURCE='open-desktop-remote-agent@0.1.6'
+PACKAGE_SOURCE='open-desktop-remote-agent@0.1.7'
 DOWNLOAD_SOURCE='official'
 INSTALL_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/OpenDesktopRemote"
 INSTALL_ONLY=0
