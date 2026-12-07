@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { installerPlatforms, type InstallerOS } from "./platforms.js";
 
-export const AGENT_INSTALL_VERSION = "0.1.6";
+export const AGENT_INSTALL_VERSION = "0.1.7";
 export type { InstallerOS } from "./platforms.js";
 export type DownloadSource = "official" | "npmmirror";
 export function installerOsFromQuery(value: unknown): InstallerOS {
