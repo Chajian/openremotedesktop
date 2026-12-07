@@ -44,7 +44,7 @@ for await (const line of lines) {
         capabilities: { tools: {} },
         serverInfo: {
           name: "stdio-lifecycle-fixture",
-          version: mode === "version-mismatch" ? "1.0.0" : "0.3.1",
+          version: mode === "version-mismatch" ? "1.0.0" : "0.3.5",
         },
       },
     };

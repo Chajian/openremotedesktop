@@ -11,7 +11,7 @@ for await (const line of createInterface({ input: process.stdin })) {
     if (mode === "handshake") continue;
     process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: request.id, result: {
       protocolVersion: request.params.protocolVersion,
-      capabilities: { tools: {} }, serverInfo: { name: "pending-fixture", version: "0.3.1" },
+      capabilities: { tools: {} }, serverInfo: { name: "pending-fixture", version: "0.3.5" },
     } }) + "\n");
   } else if (request.method === "tools/list") {
     process.stderr.write("REQUEST:tools/list\n");

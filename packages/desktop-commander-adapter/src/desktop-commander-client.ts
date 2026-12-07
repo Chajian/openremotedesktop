@@ -8,7 +8,7 @@ import {
 import { getDefaultEnvironment } from "@modelcontextprotocol/client/stdio";
 import { OwnedStdioTransport } from "./owned-stdio-transport.js";
 
-export const DESKTOP_COMMANDER_VERSION = "0.3.1" as const;
+export const DESKTOP_COMMANDER_VERSION = "0.3.5" as const;
 
 export type ToolDefinition = Tool;
 
