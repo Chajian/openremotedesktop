@@ -32,7 +32,7 @@ Agent on each workstation
   - Desktop Commander stdio bridge
         |
         v
-Desktop Commander 0.3.1
+Desktop Commander 0.3.5
   - files
   - shell/processes
   - search

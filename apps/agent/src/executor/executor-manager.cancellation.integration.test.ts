@@ -206,7 +206,7 @@ describe("real MCP initialization cancellation", () => {
       createExecutor: () => manager,
       createRelay: () => new RelayClient({
         credential, executor: manager,
-        identity: { agentVersion: "fixture-agent", desktopCommanderVersion: "0.3.1", platform: "linux" },
+        identity: { agentVersion: "fixture-agent", desktopCommanderVersion: "0.3.5", platform: "linux" },
         refreshToken: async () => ({ accessToken: "fixture-access", deviceId: credential.deviceId, expiresAt: Date.now() + 60_000 }),
         socketFactory: async () => socket, heartbeatIntervalMs: 0,
       }),

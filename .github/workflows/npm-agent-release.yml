@@ -20,7 +20,7 @@ on:
       - 'scripts/smoke-packaged-agent-runtime.mjs'
       - 'scripts/fixtures/packaged-agent-preload.mjs'
       - 'scripts/check-upstream-boundary*'
-      - 'scripts/upstream-desktop-commander-0.3.1.json'
+      - 'scripts/upstream-desktop-commander-0.3.5.json'
       - 'pnpm-lock.yaml'
   workflow_dispatch:
     inputs:

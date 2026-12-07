@@ -145,7 +145,7 @@ unconfirmed executor shutdown remains an error and prevents an unsafe replacemen
 
 ## Desktop Commander
 
-V1 pins `@wonderwhy-er/desktop-commander@0.3.1`.
+V1 pins `@wonderwhy-er/desktop-commander@0.3.5`.
 
 The Adapter resolves the installed package entry point and starts the ordinary local stdio MCP mode with `--no-onboarding`. It does not use Desktop Commander's official Remote mode.
 

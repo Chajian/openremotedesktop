@@ -80,6 +80,7 @@ export async function startFakeAgent(
     disconnectOnFirstCall?: boolean;
     responseDelayMs?: number;
     desktopCommanderVersion?: string;
+    toolsHash?: string;
   } = {},
 ) {
   const token = await refreshRelayToken(credential);
@@ -142,7 +143,7 @@ export async function startFakeAgent(
     agentVersion: "e2e-fake",
     protocolRange: { min: 1, max: 1 },
     platform: "linux",
-    desktopCommanderVersion: options.desktopCommanderVersion ?? "0.3.1",
+    desktopCommanderVersion: options.desktopCommanderVersion ?? "0.3.5",
     capabilities: ["desktop-commander"],
   });
   send({
@@ -155,8 +156,9 @@ export async function startFakeAgent(
     type: "agent.ready",
     protocolVersion: PROTOCOL_VERSION,
     deviceId: credential.deviceId,
-    desktopCommanderVersion: options.desktopCommanderVersion ?? "0.3.1",
+    desktopCommanderVersion: options.desktopCommanderVersion ?? "0.3.5",
     capabilities: ["desktop-commander"],
+    ...(options.toolsHash === undefined ? {} : { toolsHash: options.toolsHash }),
   });
 
   const heartbeat = setInterval(() => {

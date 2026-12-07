@@ -1,4 +1,5 @@
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -42,7 +43,7 @@ function pdfFixture(withImage = false): Buffer {
   return Buffer.from(pdf);
 }
 
-describe("Desktop Commander 0.3.1 real stdio upgrade regressions", () => {
+describe("Desktop Commander 0.3.5 real stdio upgrade regressions", () => {
   let root: string;
   let workspace: string;
   let client: DesktopCommanderClient | undefined;
@@ -78,7 +79,7 @@ describe("Desktop Commander 0.3.1 real stdio upgrade regressions", () => {
     } finally {
       vi.unstubAllEnvs();
     }
-    expect(client.serverVersion?.version).toBe("0.3.1");
+    expect(client.serverVersion?.version).toBe("0.3.5");
     const config = await call("get_config", {});
     expect(text(config)).toContain(workspace.replaceAll("\\", "\\\\"));
     expect(text(config)).toContain('"telemetryEnabled": false');
@@ -266,6 +267,50 @@ describe("Desktop Commander 0.3.1 real stdio upgrade regressions", () => {
     processes.delete(pid);
     return output;
   }
+
+  // The upstream 0.3.2+ fix must terminate a managed command's descendants,
+  // not just its shell. Use only short-lived, uniquely owned fixture processes.
+  it.each(["kill_process", "force_terminate"])(
+    "%s terminates the managed shell and its Node parent/child processes",
+    async tool => {
+      const pidFile = join(workspace, tool + "-tree.json");
+      const childCode = 'setTimeout(() => {}, 25_000);';
+      const { pid } = await startFixture(tool + "-tree", [
+        'import { spawn } from "node:child_process";',
+        'import { writeFileSync } from "node:fs";',
+        'const child = spawn(process.execPath, ["-e", ' + JSON.stringify(childCode) + '], { stdio: "ignore" });',
+        'writeFileSync(' + JSON.stringify(pidFile) + ', JSON.stringify([process.pid, child.pid]));',
+        'setTimeout(() => {}, 25_000);',
+      ].join("\n"), 100);
+      let owned: number[] = [];
+      await expect.poll(async () => {
+        try {
+          owned = JSON.parse(await readFile(pidFile, "utf8"));
+          return owned.length === 2 && owned.every(value => Number.isInteger(value) && value > 0);
+        } catch { return false; }
+      }, { timeout: 10_000, interval: 100 }).toBe(true);
+
+      const running = (value: number) => {
+        try { process.kill(value, 0); } catch (error) {
+          return (error as NodeJS.ErrnoException).code === "EPERM";
+        }
+        // A POSIX zombie has exited and cannot hold files/ports or execute.
+        if (process.platform !== "win32") {
+          try {
+            return !execFileSync("ps", ["-p", String(value), "-o", "stat="], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim().startsWith("Z");
+          } catch { return false; }
+        }
+        return true;
+      };
+      expect(owned.every(running)).toBe(true);
+      const terminated = await call(tool, { pid });
+      expect(terminated.isError).not.toBe(true);
+      await expect.poll(() => [pid, ...owned].filter(running), {
+        timeout: 10_000, interval: 100,
+      }).toEqual([]);
+      processes.delete(pid);
+    }, 35_000,
+  );
 
   it("preserves stdout, stderr and the real nonzero exit code", async () => {
     const { result, pid } = await startFixture("输出与错误", [

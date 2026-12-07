@@ -37,7 +37,7 @@ if (mode === "descendant") {
     const request = JSON.parse(line);
     if (request.id === undefined) continue;
     const result = request.method === "initialize"
-      ? { protocolVersion: request.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "inherited-stdio-fixture", version: "0.3.1" } }
+      ? { protocolVersion: request.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "inherited-stdio-fixture", version: "0.3.5" } }
       : request.method === "tools/list"
         ? { tools: [{ name: "fixture_status", inputSchema: { type: "object" } }] }
         : { content: [{ type: "text", text: "fixture ready" }] };

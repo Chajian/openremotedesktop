@@ -54,7 +54,7 @@ const manifest = {
   },
   dependencies: {
     "@modelcontextprotocol/client": "2.2.0",
-    "@wonderwhy-er/desktop-commander": "0.3.1",
+    "@wonderwhy-er/desktop-commander": "0.3.5",
     ws: "^8.18.3",
     zod: "^4.0.0",
   },
