@@ -15,6 +15,7 @@ export type ServerConfig = {
   supportAgentVersion?: string;
   /** Retention for minimal device deletion audit events; default 30 days. */
   deviceDeletionAuditRetentionDays?: number;
+  secretsConfigPath?: string;
   githubClientId?: string;
   githubClientSecret?: string;
 };
@@ -117,6 +118,7 @@ export function loadServerConfig(
     throw new Error("ODR_GEMINI_CALLBACK_COMPAT_ENABLED must be true or false");
   }
   return {
+    ...(env.ODR_SECRETS_ENABLED === "true" && env.ODR_SECRETS_CONFIG ? { secretsConfigPath: env.ODR_SECRETS_CONFIG } : {}),
     ...(githubClientId && githubClientSecret ? { githubClientId, githubClientSecret } : {}),
     databasePath,
     publicBaseUrl,
