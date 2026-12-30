@@ -231,6 +231,24 @@ export class SqliteOAuthTokenRepository implements OAuthTokenRepository {
     };
   }
 
+  /** Derive the private row reference only for optional Secrets calls. */
+  secretsAccessForToken(token: string, resource: string) {
+    const row = this.rowForRawToken(token, "access");
+    if (!row || row.resource !== resource || row.revoked_at !== null ||
+        row.expires_at <= Date.now() || !row.scope.split(" ").includes("mcp")) return null;
+    return { id: row.id, ownerId: row.owner_id, clientId: row.client_id, resource: row.resource, expiresAt: row.expires_at };
+  }
+
+  /** Recheck the exact access row and current grant without retaining the bearer. */
+  secretsAccessStillGranted(id: string, ownerId: string, clientId: string, resource: string): boolean {
+    const row = this.db.prepare(
+      "SELECT t.scope, t.expires_at, t.revoked_at FROM oauth_tokens t " +
+      "JOIN oauth_client_grants g ON g.client_id=t.client_id AND g.owner_id=t.owner_id " +
+      "WHERE t.id=? AND t.token_type='access' AND t.owner_id=? AND t.client_id=? AND t.resource=? AND g.revoked_at IS NULL",
+    ).get(id, ownerId, clientId, resource) as Pick<TokenRow, "scope" | "expires_at" | "revoked_at"> | undefined;
+    return !!row && row.revoked_at === null && row.expires_at > Date.now() && row.scope.split(" ").includes("mcp");
+  }
+
   private resolveResource(accessToken: OAuthToken): string {
     const contextual = this.resourceContext.current();
     if (contextual) return contextual;
