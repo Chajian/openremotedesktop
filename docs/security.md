@@ -227,3 +227,11 @@ Model/tool prompt injection remains relevant: content read from files or externa
 ## Debugging and reports
 
 Do not include production credentials or sensitive payloads in bug reports. Reproduce with a disposable directory and scrub Server/Agent logs first.
+
+## Optional Secrets integration
+
+The MCP listener can add three Secrets tools when ODR_SECRETS_ENABLED is true and ODR_SECRETS_CONFIG identifies a valid [dedicated configuration](examples/secrets-adapter.example.json). Use a private TLS listener with server and client certificate validation, leaf pins, a deployment-specific route to a single Core process, and explicit browser and service origins. Core startup, health, existing tools and Agent operations remain local to Core. The configured Secrets tool directory remains available during remote faults.
+
+The adapter derives the original owner, client, resource, optional device and exact OAuth access row after existing authentication. It keeps a bounded, short-lived reference in Core memory and acknowledges it after verifying the Secrets receipt. Core retains its generic bearers. The separate browser flow requires an existing Core session, same-origin CSRF confirmation and a single-use PKCE exchange. The Secrets service separately validates its owner and task approval. A lost original reference cannot execute an old approval after restart. See the [Secrets issue](https://github.com/Chajian/openremote-secrets/issues/1).
+
+Use a workload principal with no credential or KMS access. Limit peer HTTPS resources to the configured private paths. Ensure ingress logging omits browser callback query strings and internal bodies containing access references. Certificate rotation requires explicit peer pin updates. Run the standalone and dual-service acceptance cases before enabling any real QA path.
