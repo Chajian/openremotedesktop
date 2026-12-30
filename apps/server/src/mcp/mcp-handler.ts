@@ -13,6 +13,8 @@ import type {
 } from "fastify";
 import type { ServerConfig } from "../config.js";
 import type { OAuthService } from "../oauth/authorization-server.js";
+import { registerSecretsTools } from "../secret-adapter/tools.js";
+import type { SecretsAdapter } from "../secret-adapter/adapter.js";
 import { createMcpTokenVerifier } from "./auth-verifier.js";
 import {
   registerDesktopCommanderTools,
@@ -24,7 +26,7 @@ import {
   mcpResourceUrl,
 } from "./resource-metadata.js";
 
-export type McpServerDependencies = DesktopToolDependencies;
+export type McpServerDependencies = DesktopToolDependencies & { secrets?: SecretsAdapter };
 
 export function buildMcpServer(
   deps?: McpServerDependencies,
@@ -34,6 +36,7 @@ export function buildMcpServer(
     version: "0.1.0",
   });
   if (deps) registerDesktopCommanderTools(server, deps);
+  if (deps?.secrets) registerSecretsTools(server, deps.secrets);
   return server;
 }
 
