@@ -93,6 +93,18 @@ export class SessionRepository {
       .run(ownerId, currentHash).changes;
   }
 
+  secretsSessionReference(token: string) {
+    return this.db.prepare(
+      "SELECT id, owner_id AS ownerId, expires_at AS expiresAt FROM owner_sessions WHERE token_hash=? AND expires_at>?",
+    ).get(hashToken(token), this.now()) as { id: string; ownerId: string; expiresAt: number } | undefined;
+  }
+
+  secretsSessionStillGranted(id: string, ownerId: string) {
+    return this.db.prepare(
+      "SELECT expires_at AS expiresAt FROM owner_sessions WHERE id=? AND owner_id=? AND expires_at>?",
+    ).get(id, ownerId, this.now()) as { expiresAt: number } | undefined;
+  }
+
   verifyOwnerSession(token: string): OwnerPrincipal | null {
     const tokenHash = hashToken(token);
     const row = this.db
