@@ -31,6 +31,8 @@ import { OperationRepository } from "./operations/operation-repository.js";
 import { OperationService } from "./operations/operation-service.js";
 import { OwnedOperationAccessPolicy } from "./operations/access-policy.js";
 import { createOperationActor } from "./mcp/operation-actor.js";
+import { SecretsAdapter } from "./secret-adapter/adapter.js";
+import { readSettings } from "./secret-adapter/transport.js";
 import { createServerLogger, logMaintenanceFailure } from "./logging.js";
 
 export type AppDependencies = {
@@ -113,7 +115,22 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
     await relayApp.register(websocket);
     registerRelayRoute(relayApp, deviceAuth, devices, registry, broker, logger);
   });
+  let secrets: SecretsAdapter | undefined;
+  if (deps.config.secretsConfigPath) {
+    try {
+      secrets = new SecretsAdapter(readSettings(deps.config.secretsConfigPath), { oauth, devices, support, sessions });
+    } catch {
+      // Optional integration configuration may fail without interfering with Core.
+      process.stderr.write("ODR_SECRETS_CONFIG_DISABLED\\n");
+    }
+  }
+  if (secrets) {
+    const enabled = secrets;
+    enabled.registerBrowser(app);
+    app.addHook("onClose", async () => enabled.close());
+  }
   registerMcpRoutes(app, oauth, deps.config, {
+    ...(secrets ? { secrets } : {}),
     devices,
     registry,
     broker,
