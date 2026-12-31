@@ -47,9 +47,15 @@ export class SecretsAdapter {
   private readonly browserCodes = new Map<string, BrowserCode>();
   private readonly browserRefs = new Map<string, WebRef>();
   private readonly csrf = new CsrfProtection();
+  private readonly browserCallback: string;
   private readonly listener;
 
   constructor(private readonly settings: Settings, private readonly authority: Authority) {
+    const callbackUrl = new URL("/integrations/core/callback", settings.browserOrigin);
+    if (!/^(?:[0-9a-z.-]+|\[[0-9a-f:]+\])$/.test(callbackUrl.hostname)) {
+      throw Error("Invalid Secrets callback hostname");
+    }
+    this.browserCallback = callbackUrl.href;
     this.transport = new SecretsTransport(settings);
     this.listener = createServer(settings.tls, async (request, response) => {
       const send = (status: number, value: object) => {
@@ -125,7 +131,10 @@ export class SecretsAdapter {
       const state = params.data.state;
       const challenge = params.data.challenge;
       const csrf = this.csrf.tokenFor(session.token);
-      return reply.type("text/html; charset=utf-8").send(
+      // Preserve the form's Origin and allow Chromium to follow its redirect to the configured callback.
+      return reply.header("referrer-policy", "strict-origin")
+        .header("content-security-policy", "default-src 'none'; form-action 'self' " + this.browserCallback + "; frame-ancestors 'none'")
+        .type("text/html; charset=utf-8").send(
         '<!doctype html><meta charset="utf-8"><title>Authorize OpenRemote Secrets</title>' +
         '<h1>Confirm your OpenRemote identity</h1><p>Allow the configured Secrets service to verify this signed-in account.</p>' +
         '<form method="post" action="/integrations/secrets/authorize">' +
@@ -147,7 +156,7 @@ export class SecretsAdapter {
       const code = randomBytes(32).toString("base64url");
       this.browserCodes.set(pkce(code), { ownerId: session.ownerId, sessionId: session.id,
         expiresAt: now + 60_000, challenge: parsed.data.challenge, state: parsed.data.state });
-      const target = new URL("/integrations/core/callback", this.settings.browserOrigin);
+      const target = new URL(this.browserCallback);
       target.searchParams.set("state", parsed.data.state);
       target.searchParams.set("code", code);
       return reply.redirect(target.toString(), 303);
